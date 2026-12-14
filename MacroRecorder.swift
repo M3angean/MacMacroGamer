@@ -80,7 +80,7 @@ final class MacroRecorder: ObservableObject {
                 case .tapDisabledByTimeout, .tapDisabledByUserInput:
                     // The system disabled the tap; re-enable it.
                     if let tap = recorder.tap {
-                        CGEventTapEnable(tap, true)
+                        CGEvent.tapEnable(tap, enable: true)
                     }
                 default:
                     recorder.record(event)
@@ -106,7 +106,7 @@ final class MacroRecorder: ObservableObject {
         let source = CFMachPortCreateRunLoopSource(kCFAllocatorDefault, newTap, 0)
         runLoopSource = source
         CFRunLoopAddSource(CFRunLoopGetMain(), source, .commonModes)
-        CGEventTapEnable(newTap, true)
+        CGEvent.tapEnable(newTap, enable: true)
         return true
     }
 
@@ -114,7 +114,7 @@ final class MacroRecorder: ObservableObject {
     /// dangling references or run-loop registrations remain.
     private func tearDownTap() {
         if let tap {
-            CGEventTapEnable(tap, false)
+           	CGEvent.tapEnable(tap, enable: false)
         }
         if let runLoopSource {
             CFRunLoopSourceInvalidate(runLoopSource)

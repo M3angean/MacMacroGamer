@@ -261,7 +261,7 @@ struct ContentView: View {
                     .frame(width: 84)
                     .disabled(recorder.isRecording)
                 }
-                .width(minimum: 110)
+                .width(110)
             }
             .frame(minHeight: 260)
 

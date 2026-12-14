@@ -73,14 +73,14 @@ final class MacroRecorder: ObservableObject {
         guard tap == nil else { return true }
 
         let refcon = Unmanaged.passUnretained(self).toOpaque()
-        let callback: CGEventTapCallBack = { _, event, refcon in
+        let callback: CGEventTapCallBack = { _, _, event, refcon in
             if let refcon {
                 let recorder = Unmanaged<MacroRecorder>.fromOpaque(refcon).takeUnretainedValue()
                 switch CGEventType(rawValue: event.type) {
                 case .tapDisabledByTimeout, .tapDisabledByUserInput:
                     // The system disabled the tap; re-enable it.
                     if let tap = recorder.tap {
-                        CGEventTapEnable(tap: tap, enable: true)
+                        CGEventTapEnable(tap, enable: true)
                     }
                 default:
                     recorder.record(event)
@@ -106,7 +106,7 @@ final class MacroRecorder: ObservableObject {
         let source = CFMachPortCreateRunLoopSource(kCFAllocatorDefault, newTap, 0)
         runLoopSource = source
         CFRunLoopAddSource(CFRunLoopGetMain(), source, .commonModes)
-        CGEventTapEnable(tap: newTap, enable: true)
+        CGEventTapEnable(newTap, enable: true)
         return true
     }
 
@@ -114,7 +114,7 @@ final class MacroRecorder: ObservableObject {
     /// dangling references or run-loop registrations remain.
     private func tearDownTap() {
         if let tap {
-            CGEventTapEnable(tap: tap, enable: false)
+            CGEventTapEnable(tap, enable: false)
         }
         if let runLoopSource {
             CFRunLoopSourceInvalidate(runLoopSource)
@@ -135,7 +135,7 @@ final class MacroRecorder: ObservableObject {
         }
 
         // Exact inter-event delay from the event's system timestamp.
-        let timestamp = event.timestamp
+        let timestamp = Double(event.timestamp)
         let delay = lastTimestamp.map { max(0, timestamp - $0) } ?? 0
         lastTimestamp = timestamp
 

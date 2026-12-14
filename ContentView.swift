@@ -247,7 +247,7 @@ struct ContentView: View {
                 TableColumn("Action") { event in
                     Text(event.actionDescription)
                 }
-                .width(minimum: 220)
+                .width(220)
 
                 TableColumn("Delay (ms)") { event in
                     TextField("0",
